@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { detecter, type Fantome } from "@/lib/detect";
+import { Paywall } from "./paywall";
+import { Guide } from "./guide";
 
 const euros = (n: number) => n.toLocaleString("fr-FR", { maximumFractionDigits: 0 });
 const euros2 = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const VISIBLES = 2;
+const MODE_TEST = process.env.NEXT_PUBLIC_MODE_TEST === "1";
 
 async function lire(fichier: File): Promise<string> {
   const buf = await fichier.arrayBuffer();
@@ -20,6 +23,8 @@ async function lire(fichier: File): Promise<string> {
 export default function Releve() {
   const [liste, setListe] = useState<Fantome[] | null>(null);
   const [erreur, setErreur] = useState("");
+  const [debloque, setDebloque] = useState(false);
+  const [resilies, setResilies] = useState<string[]>([]);
 
   const choisir = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
@@ -68,6 +73,35 @@ export default function Releve() {
     );
   }
 
+  if (debloque) {
+    const economise = liste.filter((f) => resilies.includes(f.nom)).reduce((t, f) => t + f.annuel, 0);
+    const bascule = (nom: string) =>
+      setResilies((r) => (r.includes(nom) ? r.filter((x) => x !== nom) : [...r, nom]));
+    return (
+      <main className="mx-auto max-w-2xl px-5 pb-8 pt-10">
+        <h1 className="font-titre text-3xl font-bold leading-tight">Ton audit complet.</h1>
+        <p className="mt-4 font-titre text-5xl font-bold text-braise">{euros(economise)} €</p>
+        <p className="mt-1 text-lg">économisés par an sur {euros(total)} € de prélèvements. Coche chaque abonnement résilié.</p>
+        <ol className="mt-8 space-y-4">
+          {liste.map((f) => (
+            <li key={f.nom} className="rounded-lg border-2 border-encre p-4">
+              <label className="flex min-h-11 cursor-pointer items-start gap-3">
+                <input type="checkbox" checked={resilies.includes(f.nom)} onChange={() => bascule(f.nom)} className="mt-1 h-6 w-6 accent-braise" />
+                <span>
+                  <span className={resilies.includes(f.nom) ? "font-bold line-through" : "font-bold"}>{f.nom}</span>
+                  <span className="block font-titre text-3xl font-bold text-braise">{euros(f.annuel)} € par an</span>
+                  <span className="block text-sm text-encre/70">{euros2(f.mensuel)} € par mois, vu {f.occurrences} fois. J'ai résilié</span>
+                </span>
+              </label>
+              <Guide nom={f.nom} />
+            </li>
+          ))}
+        </ol>
+        <p className="mt-6 text-sm text-encre/70">Vérifie chaque ligne avant de résilier : un prélèvement utile peut s'y trouver.</p>
+      </main>
+    );
+  }
+
   return (
     <main className="mx-auto max-w-2xl px-5 pb-8 pt-10">
       <h1 className="font-titre text-3xl font-bold leading-tight">
@@ -94,10 +128,7 @@ export default function Releve() {
         )}
       </ol>
 
-      <div className="mt-8 rounded-lg border-2 border-braise p-4">
-        <p className="font-bold">Pour chaque abonnement : la lettre de résiliation, prête à envoyer.</p>
-        <p className="mt-1">Le déblocage ouvre très bientôt.</p>
-      </div>
+      <Paywall total={total} nb={liste.length} modeTest={MODE_TEST} onTest={() => setDebloque(true)} />
       <p className="mt-4 text-sm text-encre/70">
         Fantômes repère les prélèvements mensuels de montant stable. Vérifie chaque ligne avant de résilier : un prélèvement utile peut s'y trouver.
       </p>
