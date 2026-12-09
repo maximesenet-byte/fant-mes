@@ -1,128 +1,71 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
 
-type Option = { label: string; value: number };
-type Question = { court: string; titre: string; aide: string; options: Option[] };
+function Fantome() {
+  return (
+    <svg viewBox="0 0 64 72" className="h-16 w-14" aria-hidden="true">
+      <path d="M32 4C17 4 8 15 8 30v38l8-7 8 7 8-7 8 7 8-7 8 7V30C56 15 47 4 32 4Z" fill="#17203A" />
+      <circle cx="23" cy="30" r="4" fill="#F6F1E7" />
+      <circle cx="41" cy="30" r="4" fill="#F6F1E7" />
+    </svg>
+  );
+}
 
-const questions: Question[] = [
-  {
-    court: "Prélèvements récurrents",
-    titre: "Combien de prélèvements récurrents penses-tu avoir ?",
-    aide: "Streaming, musique, sport, applis, options de téléphone, assurances…",
-    options: [
-      { label: "1 à 3", value: 2 },
-      { label: "4 à 7", value: 5 },
-      { label: "8 à 12", value: 10 },
-      { label: "Plus de 12", value: 15 },
-    ],
-  },
-  {
-    court: "Presque plus utilisés",
-    titre: "Combien n'utilises-tu presque plus ?",
-    aide: "Pense à l'essai jamais résilié, au service remplacé, à l'option testée une fois.",
-    options: [
-      { label: "Un seul", value: 1 },
-      { label: "Deux ou trois", value: 2 },
-      { label: "Quatre ou plus", value: 4 },
-      { label: "Aucune idée", value: 2 },
-    ],
-  },
-  {
-    court: "Prix moyen",
-    titre: "Combien coûte un abonnement comme ceux-là, par mois ?",
-    aide: "Un ordre de grandeur suffit.",
-    options: [
-      { label: "Moins de 5 €", value: 4 },
-      { label: "Entre 5 et 10 €", value: 8 },
-      { label: "Entre 10 et 15 €", value: 12 },
-      { label: "Plus de 15 €", value: 18 },
-    ],
-  },
+const benefices = [
+  { titre: "Tout est repéré", texte: "Dépose ton relevé : les prélèvements qui reviennent chaque mois ou chaque année sont retrouvés pour toi." },
+  { titre: "Classé par ce que ça te coûte par an", texte: "9 € par mois, ça ne se voit pas. 108 € par an, si. La liste commence par les plus chers." },
+  { titre: "Tu sais exactement comment résilier", texte: "Pour chaque abonnement, les étapes à suivre, et une lettre déjà écrite quand le service en exige une." },
+  { titre: "Ton relevé ne quitte pas ton appareil", texte: "L'analyse se fait dans ton navigateur. Ton relevé n'est envoyé à personne, pas même à nous." },
 ];
 
-const euros = (n: number) => n.toLocaleString("fr-FR", { maximumFractionDigits: 0 });
-
-export default function Commencer() {
-  const [etape, setEtape] = useState(0);
-  const [reponses, setReponses] = useState<Option[]>([]);
-
-  const choisir = (option: Option) => {
-    setReponses([...reponses.slice(0, etape), option]);
-    setEtape(etape + 1);
-  };
-
-  const retour = () => setEtape(etape - 1);
-
-  if (etape < questions.length) {
-    const q = questions[etape];
-    const pourcent = (etape / questions.length) * 100;
-    return (
-      <main className="mx-auto max-w-2xl px-5 pb-8 pt-8">
-        <div
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={questions.length}
-          aria-valuenow={etape}
-          aria-label={`Question ${etape + 1} sur ${questions.length}`}
-          className="h-2 w-full overflow-hidden rounded-full bg-encre/15"
-        >
-          <div className="h-full bg-braise transition-all" style={{ width: `${pourcent + 100 / questions.length / 2}%` }} />
-        </div>
-        <p className="mt-3 text-sm text-encre/70">Question {etape + 1} sur {questions.length}</p>
-        <h1 className="mt-6 font-titre text-3xl font-bold leading-tight">{q.titre}</h1>
-        <p className="mt-3 text-encre/80">{q.aide}</p>
-        <div className="mt-8 space-y-3">
-          {q.options.map((o) => (
-            <button
-              key={o.label}
-              onClick={() => choisir(o)}
-              className="min-h-14 w-full rounded-lg border-2 border-encre bg-creme px-5 py-4 text-left text-lg font-bold active:bg-braise active:text-creme"
-            >
-              {o.label}
-            </button>
-          ))}
-        </div>
-        {etape > 0 && (
-          <button onClick={retour} className="mt-6 py-3 font-bold underline">Revenir à la question précédente</button>
-        )}
-      </main>
-    );
-  }
-
-  const [, fantomes, prix] = reponses;
-  const parAn = fantomes.value * prix.value * 12;
-
+export default function Accueil() {
   return (
-    <main className="mx-auto max-w-2xl px-5 pb-8 pt-10">
-      <h1 className="font-titre text-3xl font-bold leading-tight">Voilà ce que ça te coûte, en silence.</h1>
-      <p className="mt-6 font-titre text-6xl font-bold text-braise">{euros(parAn)} €</p>
-      <p className="mt-1 text-lg">par an, soit {euros(parAn / 12)} € chaque mois, d'après tes réponses.</p>
+    <main className="mx-auto max-w-2xl px-5 pb-8 pt-10 md:pt-16">
+      <Fantome />
+      <h1 className="mt-6 font-titre text-4xl font-bold leading-tight md:text-5xl">
+        Tu paies peut-être des abonnements que tu n'utilises plus.
+      </h1>
+      <p className="mt-5 text-lg leading-relaxed">
+        Un essai jamais résilié, un service remplacé, une option activée une seule fois. Chaque prélèvement
+        est trop petit pour se remarquer, et pourtant ils tournent des années.
+      </p>
 
-      <ul className="mt-8 space-y-2 border-l-4 border-encre pl-4">
-        {questions.map((q, i) => (
-          <li key={q.court}>
-            <span className="text-encre/70">{q.court} : </span>
-            <span className="font-bold">{reponses[i].label}</span>
+      <div className="mt-8 inline-block -rotate-2 border-2 border-braise px-4 py-3 font-titre text-2xl font-bold text-braise">
+        9 € par mois = 108 € par an
+      </div>
+
+      <Link
+        href="/commencer"
+        className="mt-8 hidden w-full items-center justify-center rounded-lg bg-braise px-6 py-4 text-lg font-bold text-creme md:inline-flex md:w-auto"
+      >
+        Commencer, c'est gratuit
+      </Link>
+
+      <p className="mt-4 text-encre/80">
+        Voir la liste est gratuit. L'audit complet coûte 19 €, une seule fois, satisfait ou remboursé 14 jours.
+      </p>
+
+      <ul className="mt-14 space-y-8">
+        {benefices.map((b) => (
+          <li key={b.titre} className="border-l-4 border-encre pl-4">
+            <h2 className="font-titre text-xl font-bold">{b.titre}</h2>
+            <p className="mt-1 leading-relaxed">{b.texte}</p>
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-sm text-encre/70">
-        C'est une estimation. La liste exacte, avec les vrais montants, vient de ton relevé bancaire.
+
+      <p className="mt-12 leading-relaxed">
+        Tu sais déjà lequel tu veux arrêter ?{" "}
+        <Link href="/resilier" className="font-bold underline">Les guides de résiliation, service par service</Link>.
       </p>
 
-      <h2 className="mt-10 font-titre text-2xl font-bold">Ce que Fantômes change</h2>
-      <p className="mt-3 text-lg leading-relaxed">
-        Tu déposes ton relevé. Fantômes retrouve les prélèvements qui reviennent, les classe du plus cher au moins
-        cher sur l'année, et écrit pour chacun la lettre de résiliation. Tu n'as plus qu'à envoyer.
-      </p>
-
-      <div className="mt-8 rounded-lg border-2 border-braise p-4">
-        <p className="font-bold">Prochaine étape : déposer ton relevé.</p>
-        <p className="mt-1">Elle ouvre très bientôt. Cette version te montre déjà le chiffre.</p>
+      <div className="fixed inset-x-0 bottom-0 border-t border-encre/15 bg-creme p-4 md:hidden">
+        <Link
+          href="/commencer"
+          className="flex w-full items-center justify-center rounded-lg bg-braise px-6 py-4 text-lg font-bold text-creme"
+        >
+          Commencer, c'est gratuit
+        </Link>
       </div>
-      <Link href="/" className="mt-6 inline-block py-3 font-bold underline">Revenir à l'accueil</Link>
     </main>
   );
 }
